@@ -24,6 +24,12 @@
   - [GitLab Flavored Markdown (gitlab-glfm-markdown gem)](https://gitlab.com/gitlab-org/ruby/gems/gitlab-glfm-markdown) ([dingus](https://gitlab-org.gitlab.io/ruby/gems/gitlab-glfm-markdown/))
 - [goldmark-cjk-friendly](https://github.com/tats-u/goldmark-cjk-friendly) (Official port for [goldmark](https://github.com/yuin/goldmark))
 - [Markdig](https://github.com/xoofx/markdig)
+- [pulldown-cmark](https://github.com/pulldown-cmark/pulldown-cmark)
+- [talata](https://github.com/lxsmnsyc/talata)
+
+### As an option / <span lang="ja">オプションとして</span> / <span lang="zh-Hans-CN">作为选项</span> / <span lang="ko">옵션으로</span>
+
+- [Biome](https://github.com/biomejs/biome)
 
 ## Planned / <span lang="ja">予定</span> / <span lang="zh-Hans-CN">未来的改进</span> / <span lang="ko">예정</span>
 
