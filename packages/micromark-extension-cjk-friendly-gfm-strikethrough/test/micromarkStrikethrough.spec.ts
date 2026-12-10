@@ -20,6 +20,12 @@ function md2HtmlNonCjk(md: string): string {
 }
 
 describe("micromark-extension-gfm-strikethrough", () => {
+  it("closes after an ARIB symbol with a text presentation selector", () => {
+    const symbol = "🈚\uFE0E";
+    expect(md2Html(`~~${symbol}~~漢`)).toBe(`<p><del>${symbol}</del>漢</p>`);
+    expect(md2Html(`~~${symbol}~~A`)).toBe(`<p>~~${symbol}~~A</p>`);
+  });
+
   it("Compatible with CJK", async () => {
     const result = md2Html(
       await readFile(
