@@ -208,8 +208,6 @@ export function gfmStrikethroughCjkFriendly(
 
     /** @type {State} */
     function more(code: Code): State | undefined {
-      const before = classifyCharacter(previous);
-
       if (code === codes.tilde) {
         // If this is the third marker, exit.
         if (size > 1) return nok(code);
@@ -240,7 +238,7 @@ export function gfmStrikethroughCjkFriendly(
           (beforeSpaceOrNonCjkPunctuation || beforeCjkOrIvs));
       token._close =
         !beforeSpaceOrNonCjkPunctuation ||
-        (before === constants.attentionSideAfter &&
+        (beforeNonCjkPunctuation &&
           (afterSpaceOrNonCjkPunctuation || isCjk(after)));
       return ok(code);
     }
