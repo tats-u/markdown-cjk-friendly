@@ -1,5 +1,13 @@
 # remark-cjk-friendly-gfm-strikethrough
 
+## 2.3.4
+
+### Patch Changes
+
+- Updated dependencies [[`e9762c3`](https://github.com/tats-u/markdown-cjk-friendly/commit/e9762c379b36ce5ee0e9b185fae9a908244f598b), [`c30d66d`](https://github.com/tats-u/markdown-cjk-friendly/commit/c30d66dbc30897e1a3e0106e223e3bb038e665b0)]:
+  - micromark-extension-cjk-friendly-gfm-strikethrough@2.0.2
+  - mdast-util-to-markdown-cjk-friendly-gfm-strikethrough@1.0.3
+
 ## 2.3.3
 
 ### Patch Changes
