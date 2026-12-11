@@ -20,6 +20,7 @@ function md2HtmlNonCjk(md: string): string {
 }
 
 describe("micromark-extension-gfm-strikethrough", () => {
+  // The EAW for the spade mark is A, so it is clearly not CJK.
   it("closes after a spade suit with a text presentation selector", () => {
     const symbol = "♠\uFE0E";
     expect(md2Html(`~~${symbol}~~漢`)).toBe(`<p><del>${symbol}</del>漢</p>`);
