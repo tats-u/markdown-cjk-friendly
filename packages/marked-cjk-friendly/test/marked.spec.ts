@@ -298,7 +298,7 @@ describe.each(markedVersions)("marked-cjk-friendly (marked $version)", ({
     );
   });
 
-  it.fails.each([
+  it.each([
     "*a!\uFE00*b",
     "*a!\uFE00*b*",
   ])("accounts for a variation selector after non-CJK punctuation in %s", (markdown) => {
