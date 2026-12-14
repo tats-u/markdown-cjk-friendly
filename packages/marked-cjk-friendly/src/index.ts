@@ -53,6 +53,31 @@ function buildRDelimAst(
   );
 }
 
+function cannotCloseAfterVariationSelector(
+  source: string,
+  start: number,
+  end: number,
+): boolean {
+  const selector = source.charCodeAt(start - 1);
+  if (!(selector >= 0xfe00 && selector <= 0xfe0e)) return false;
+
+  const before =
+    source.slice(Math.max(0, start - 3), start - 1).match(/.$/su)?.[0] ?? "";
+  if (
+    !/[\p{P}\p{S}]/u.test(before) ||
+    cjkTest.test(before) ||
+    // U+FE01 selects the fullwidth form of these ambiguous quotation marks.
+    (selector === 0xfe01 && /[‘’“”]/u.test(before))
+  ) {
+    return false;
+  }
+
+  const afterCode = source.codePointAt(end);
+  if (afterCode === undefined) return false;
+  const after = String.fromCodePoint(afterCode);
+  return !/[\s\p{P}\p{S}]/u.test(after) && !cjkTest.test(after);
+}
+
 interface AsteriskOpener {
   length: number;
   remaining: number;
@@ -68,7 +93,7 @@ function initialAsteriskOpener(
   nextPunctuation: string,
   touchesCjk: boolean,
   isGfm: boolean | undefined,
-): AsteriskOpener {
+): { opener: AsteriskOpener; adjustsClosingFlank: boolean } {
   // Marked retries a partially unmatched run after emitting a literal
   // marker. Rule 9 still uses the length and flank of the original run.
   let runStart = offset;
@@ -82,8 +107,14 @@ function initialAsteriskOpener(
       "";
   }
   const beforeIsPunctuation = /[\p{P}\p{S}]/u.test(before);
+  const adjustsClosingFlank = cannotCloseAfterVariationSelector(
+    maskedSrc,
+    runStart,
+    offset + length,
+  );
   const canClose = Boolean(
-    before &&
+    !adjustsClosingFlank &&
+      before &&
       !/\s/u.test(before) &&
       (!beforeIsPunctuation ||
         touchesCjk ||
@@ -92,10 +123,13 @@ function initialAsteriskOpener(
         (isGfm && before === "~")),
   );
   return {
-    length: length + offset - runStart,
-    remaining: length,
-    canClose,
-    position: 0,
+    opener: {
+      length: length + offset - runStart,
+      remaining: length,
+      canClose,
+      position: 0,
+    },
+    adjustsClosingFlank,
   };
 }
 
@@ -374,10 +408,11 @@ export default function markedCjkFriendly(): MarkedExtension {
 
         const nextChar = getEmStrongOpeningPunctuation(match);
 
-        // Only override Marked when a delimiter touches CJK. Its native
-        // tokenizer owns the CommonMark rules for all other runs.
+        // Keep native emphasis unless CJK or a variation sequence changes
+        // how an adjacent delimiter can open or close.
         let touchesCjk =
           isPrevCharCjk(prevChar, maskedSrc, src) || cjkTest.test(match[0]);
+        let adjustsClosingFlank = false;
 
         // Original: !nextChar || !prevChar || punctuation.exec(prevChar)
         // CJK extension: also allow when prevChar or nextChar is CJK
@@ -414,17 +449,17 @@ export default function markedCjkFriendly(): MarkedExtension {
           const openers: AsteriskOpener[] = [];
           const lowerBounds = Array<number>(6).fill(-1);
           if (isAsterisk) {
-            openers.push(
-              initialAsteriskOpener(
-                lLength,
-                maskedSrc,
-                maskedSrc.length - src.length,
-                prevChar,
-                nextChar,
-                touchesCjk,
-                isGfm,
-              ),
+            const initial = initialAsteriskOpener(
+              lLength,
+              maskedSrc,
+              maskedSrc.length - src.length,
+              prevChar,
+              nextChar,
+              touchesCjk,
+              isGfm,
             );
+            openers.push(initial.opener);
+            adjustsClosingFlank = initial.adjustsClosingFlank;
           }
 
           let rMatch: RegExpExecArray | null;
@@ -458,7 +493,15 @@ export default function markedCjkFriendly(): MarkedExtension {
             let width: number;
             let end: number;
             if (isAsterisk) {
-              if (isLeftOnly && !isCjkBoth) {
+              const afterVariationSelector =
+                Boolean(rMatch[6]) &&
+                cannotCloseAfterVariationSelector(
+                  clippedMaskedSrc,
+                  delimiterStart - lLength,
+                  rMatch.index + rMatch[0].length,
+                );
+              adjustsClosingFlank ||= afterVariationSelector;
+              if ((isLeftOnly && !isCjkBoth) || afterVariationSelector) {
                 openers.push({
                   length: rLength,
                   remaining: rLength,
@@ -494,7 +537,7 @@ export default function markedCjkFriendly(): MarkedExtension {
               width = Math.min(lLength, rLength) % 2 || 2;
               end = delimiterStart + rLength;
             }
-            if (!touchesCjk) return false;
+            if (!touchesCjk && !adjustsClosingFlank) return false;
             const raw = src.slice(0, end);
             const text = raw.slice(width, -width);
             return {
@@ -505,7 +548,7 @@ export default function markedCjkFriendly(): MarkedExtension {
             };
           }
         }
-        return touchesCjk ? undefined : false;
+        return touchesCjk || adjustsClosingFlank ? undefined : false;
       },
       del(
         this: {
