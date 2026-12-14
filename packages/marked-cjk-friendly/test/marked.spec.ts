@@ -194,6 +194,19 @@ const versionsWithIntrawordPairingDifference = new Set([
   "15.0.0",
 ]);
 
+// https://github.com/tats-u/markdown-cjk-friendly/pull/87#issuecomment-7196173174
+// Comrak and pulldown-cmark agree on the adjusted inputs. The extension
+// differs on the U+3000 case, while older native Marked versions differ on
+// the other two.
+const reportedDelimiterCases = [
+  { markdown: "**a*\u3000", matchingVersions: [] },
+  {
+    markdown: "한*.*b**",
+    matchingVersions: ["18", "18.2.0", "18.1", "18.1.2"],
+  },
+  { markdown: "***를*b*a", matchingVersions: ["18"] },
+];
+
 const markedVersions = [
   { version: "18", Marked },
   { version: "18.2.0", Marked: Marked18_2_0 },
@@ -291,6 +304,16 @@ describe.each(markedVersions)("marked-cjk-friendly (marked $version)", ({
   ])("accounts for a variation selector after non-CJK punctuation in %s", (markdown) => {
     expectMatchesPlainMarked(markdown, false);
   });
+
+  for (const { markdown, matchingVersions } of reportedDelimiterCases) {
+    const testCase = matchingVersions.includes(version) ? it : it.fails;
+    testCase(
+      `compares the delimiter case ${JSON.stringify(markdown)} from PR #87`,
+      () => {
+        expectMatchesPlainMarked(markdown, true);
+      },
+    );
+  }
 
   it("parses CJK strikethrough", () => {
     expect(md2Html("漢~~「字」~~漢")).toBe("<p>漢<del>「字」</del>漢</p>\n");
