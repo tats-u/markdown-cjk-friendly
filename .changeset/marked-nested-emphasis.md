@@ -2,4 +2,4 @@
 "marked-cjk-friendly": patch
 ---
 
-Fix nested emphasis and strong emphasis next to quotes and brackets in CJK text.
+Use the installed Marked version to pair nested emphasis and strong emphasis after adjusting CJK delimiter flanks.

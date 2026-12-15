@@ -172,41 +172,6 @@ const delimiterFlankingCases: {
   },
 ];
 
-// The extension pairs nested runs with the nearest compatible opener.
-// Marked's native delimiter counting can pair them differently.
-const nestedPairingDifferences = [
-  '*"가 **나**"*',
-  "*(가 **나**)*",
-  "*「가 **나**」*",
-  '**"가 *나*"**',
-  '*"**나** 다"*',
-  '*"注意 **重要**"*',
-  "*참고 (**주의:** 내용*",
-  "*참고 「**주의:** 내용*",
-];
-
-const versionsWithIntrawordPairingDifference = new Set([
-  "17",
-  "17.0.4",
-  "17.0.2",
-  "17.0.1",
-  "16",
-  "15.0.0",
-]);
-
-// https://github.com/tats-u/markdown-cjk-friendly/pull/87#issuecomment-7196173174
-// Comrak and pulldown-cmark agree on the adjusted inputs. The extension
-// differs on the U+3000 case, while older native Marked versions differ on
-// the other two.
-const reportedDelimiterCases = [
-  { markdown: "**a*\u3000", matchingVersions: [] },
-  {
-    markdown: "한*.*b**",
-    matchingVersions: ["18", "18.2.0", "18.1", "18.1.2"],
-  },
-  { markdown: "***를*b*a", matchingVersions: ["18"] },
-];
-
 const markedVersions = [
   { version: "18", Marked },
   { version: "18.2.0", Marked: Marked18_2_0 },
@@ -234,8 +199,27 @@ const markedVersions = [
   };
 });
 
+it("preserves earlier tokenizer overrides for plain emphasis", () => {
+  const parser = new Marked(
+    {
+      tokenizer: {
+        emStrong(src) {
+          if (src !== "*plain*") return false;
+          return {
+            type: "em",
+            raw: src,
+            text: "custom",
+            tokens: [{ type: "text", raw: src, text: "custom" }],
+          };
+        },
+      },
+    },
+    markedCjkFriendly(),
+  );
+  expect(parser.parseInline("*plain*")).toBe("<em>custom</em>");
+});
+
 describe.each(markedVersions)("marked-cjk-friendly (marked $version)", ({
-  version,
   md2Html,
   md2HtmlOriginal,
 }) => {
@@ -260,13 +244,36 @@ describe.each(markedVersions)("marked-cjk-friendly (marked $version)", ({
     expectMatchesPlainMarked(markdown, gfm);
   });
 
+  // Before reporting a pairing regression, compare with plain Marked on
+  // adjustDelimiterFlanks(markdown, true).replaceAll(nonPunctuation, "a").
+  // The visible "a" gives the same flanks without requiring a CJK extension.
+  // Marked 18.2.1 leaves the outer asterisks literal in the first example,
+  // unlike markdown-it and other CommonMark parsers. We follow Marked here.
+  // https://babelmark.github.io/?text=*%22%EA%B0%80+**%EB%82%98**a%22*
+  // https://babelmark.github.io/?text=*%EC%B0%B8%EA%B3%A0+%28a**%EC%A3%BC%EC%9D%98%3A**+%EB%82%B4%EC%9A%A9*
   it.each([
+    '*"가 **나**"*',
+    "*(가 **나**)*",
+    "*「가 **나**」*",
+    '**"가 *나*"**',
+    '*"**나** 다"*',
+    '*"注意 **重要**"*',
+    "*참고 (**주의:** 내용*",
+    "*참고 「**주의:** 내용*",
+    "**나*나*",
+    // https://github.com/tats-u/markdown-cjk-friendly/pull/87#issuecomment-7196173174
+    "**a*\u3000",
+    "한*.*b**",
+    "***를*b*a",
     "**나 *나**",
     "**강조 **는",
     "***코드 ***를",
     "*참고 **주의:** 내용*",
     "*注意 **重要:** 内容*",
     "***API* *설정* 값**",
+    "*漢\uFE00**(a)*",
+    "漢_(a)_",
+    "漢字\uFE00_(a)_",
     "월 __회 × __분",
     "a/_원문/x 와 b/_원문/y",
     "**코드(code)**를",
@@ -275,21 +282,7 @@ describe.each(markedVersions)("marked-cjk-friendly (marked $version)", ({
     "~~강조 ~~는",
   ])("resolves CJK-adjacent delimiters in %s", (markdown) => {
     expectMatchesPlainMarked(markdown, true);
-  });
-
-  it.fails.each(
-    nestedPairingDifferences,
-  )("resolves CJK-adjacent delimiters in %s (known pairing difference)", (markdown) => {
-    expectMatchesPlainMarked(markdown, true);
-  });
-
-  const intrawordPairingTest = versionsWithIntrawordPairingDifference.has(
-    version,
-  )
-    ? it.fails
-    : it;
-  intrawordPairingTest("resolves CJK-adjacent delimiters in **나*나*", () => {
-    expectMatchesPlainMarked("**나*나*", true);
+    expectMatchesPlainMarked(markdown, false);
   });
 
   it("adds a punctuation marker before an asterisk after non-CJK punctuation and a variation selector", () => {
@@ -304,16 +297,6 @@ describe.each(markedVersions)("marked-cjk-friendly (marked $version)", ({
   ])("accounts for a variation selector after non-CJK punctuation in %s", (markdown) => {
     expectMatchesPlainMarked(markdown, false);
   });
-
-  for (const { markdown, matchingVersions } of reportedDelimiterCases) {
-    const testCase = matchingVersions.includes(version) ? it : it.fails;
-    testCase(
-      `compares the delimiter case ${JSON.stringify(markdown)} from PR #87`,
-      () => {
-        expectMatchesPlainMarked(markdown, true);
-      },
-    );
-  }
 
   it("parses CJK strikethrough", () => {
     expect(md2Html("漢~~「字」~~漢")).toBe("<p>漢<del>「字」</del>漢</p>\n");
