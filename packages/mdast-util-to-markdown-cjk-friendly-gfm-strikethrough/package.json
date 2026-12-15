@@ -47,11 +47,11 @@
   },
   "dependencies": {
     "mdast-util-gfm-strikethrough": "^2.0.1",
-    "mdast-util-to-markdown": "^2.1.3",
     "mdast-util-to-markdown-cjk-friendly": "workspace:*"
   },
   "peerDependencies": {
-    "@types/mdast": "*"
+    "@types/mdast": "*",
+    "mdast-util-to-markdown": "^2.1.3"
   },
   "peerDependenciesMeta": {
     "@types/mdast": {
@@ -63,6 +63,7 @@
   },
   "devDependencies": {
     "@types/mdast": "catalog:",
-    "mdast-util-from-markdown": "catalog:"
+    "mdast-util-from-markdown": "catalog:",
+    "mdast-util-to-markdown": "catalog:"
   }
 }
