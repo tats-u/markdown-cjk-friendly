@@ -204,6 +204,9 @@ catalogs:
     mdast-util-from-markdown:
       specifier: ^2.0.3
       version: 2.0.3
+    mdast-util-to-markdown:
+      specifier: ^2.1.3
+      version: 2.1.3
     micromark:
       specifier: ^4.0.3
       version: 4.0.3
@@ -444,9 +447,6 @@ importers:
 
   packages/mdast-util-to-markdown-cjk-friendly:
     dependencies:
-      mdast-util-to-markdown:
-        specifier: ^2.1.3
-        version: 2.1.3
       micromark-extension-cjk-friendly-util:
         specifier: workspace:*
         version: link:../micromark-extension-cjk-friendly-util
@@ -466,15 +466,15 @@ importers:
       mdast-util-from-markdown:
         specifier: 'catalog:'
         version: 2.0.3(supports-color@8.1.1)
+      mdast-util-to-markdown:
+        specifier: 'catalog:'
+        version: 2.1.3
 
   packages/mdast-util-to-markdown-cjk-friendly-gfm-strikethrough:
     dependencies:
       mdast-util-gfm-strikethrough:
         specifier: ^2.0.1
         version: 2.0.1(supports-color@8.1.1)
-      mdast-util-to-markdown:
-        specifier: ^2.1.3
-        version: 2.1.3
       mdast-util-to-markdown-cjk-friendly:
         specifier: workspace:*
         version: link:../mdast-util-to-markdown-cjk-friendly
@@ -485,6 +485,9 @@ importers:
       mdast-util-from-markdown:
         specifier: 'catalog:'
         version: 2.0.3(supports-color@8.1.1)
+      mdast-util-to-markdown:
+        specifier: 'catalog:'
+        version: 2.1.3
 
   packages/micromark-extension-cjk-friendly:
     dependencies:

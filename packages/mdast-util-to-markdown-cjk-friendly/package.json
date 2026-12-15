@@ -51,14 +51,14 @@
     "lint:type": "tsc --noEmit"
   },
   "dependencies": {
-    "mdast-util-to-markdown": "^2.1.3",
     "micromark-extension-cjk-friendly-util": "workspace:*",
     "micromark-util-character": "^2.1.1",
     "micromark-util-classify-character": "^2.0.1",
     "micromark-util-html-tag-name": "^2.0.1"
   },
   "peerDependencies": {
-    "@types/mdast": "*"
+    "@types/mdast": "*",
+    "mdast-util-to-markdown": "^2.1.3"
   },
   "peerDependenciesMeta": {
     "@types/mdast": {
@@ -70,6 +70,7 @@
   },
   "devDependencies": {
     "@types/mdast": "catalog:",
-    "mdast-util-from-markdown": "catalog:"
+    "mdast-util-from-markdown": "catalog:",
+    "mdast-util-to-markdown": "catalog:"
   }
 }
