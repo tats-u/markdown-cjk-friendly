@@ -1,5 +1,13 @@
 # remark-cjk-friendly
 
+## 2.3.5
+
+### Patch Changes
+
+- Updated dependencies [[`d794399`](https://github.com/tats-u/markdown-cjk-friendly/commit/d79439994e465ab32b8d476b02afd6f6501e4711)]:
+  - mdast-util-to-markdown-cjk-friendly@1.0.3
+  - micromark-extension-cjk-friendly@2.0.3
+
 ## 2.3.4
 
 ### Patch Changes

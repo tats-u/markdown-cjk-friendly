@@ -1,5 +1,14 @@
 # mdast-util-to-markdown-cjk-friendly
 
+## 1.0.3
+
+### Patch Changes
+
+- [#94](https://github.com/tats-u/markdown-cjk-friendly/pull/94) [`d794399`](https://github.com/tats-u/markdown-cjk-friendly/commit/d79439994e465ab32b8d476b02afd6f6501e4711) Thanks [@tats-u](https://github.com/tats-u)! - Declare `mdast-util-to-markdown` as a peer dependency so the serialization extensions share the consumer's Markdown serializer.
+
+- Updated dependencies [[`e9762c3`](https://github.com/tats-u/markdown-cjk-friendly/commit/e9762c379b36ce5ee0e9b185fae9a908244f598b)]:
+  - micromark-extension-cjk-friendly-util@3.0.2
+
 ## 1.0.2
 
 ### Patch Changes
