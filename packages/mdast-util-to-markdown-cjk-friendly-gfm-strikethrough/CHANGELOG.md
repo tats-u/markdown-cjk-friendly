@@ -1,5 +1,14 @@
 # mdast-util-to-markdown-cjk-friendly-gfm-strikethrough
 
+## 1.0.3
+
+### Patch Changes
+
+- [#94](https://github.com/tats-u/markdown-cjk-friendly/pull/94) [`d794399`](https://github.com/tats-u/markdown-cjk-friendly/commit/d79439994e465ab32b8d476b02afd6f6501e4711) Thanks [@tats-u](https://github.com/tats-u)! - Declare `mdast-util-to-markdown` as a peer dependency so the serialization extensions share the consumer's Markdown serializer.
+
+- Updated dependencies [[`d794399`](https://github.com/tats-u/markdown-cjk-friendly/commit/d79439994e465ab32b8d476b02afd6f6501e4711)]:
+  - mdast-util-to-markdown-cjk-friendly@1.0.3
+
 ## 1.0.2
 
 ### Patch Changes
