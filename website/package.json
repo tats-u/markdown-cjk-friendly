@@ -25,7 +25,7 @@
     "micromark-extension-cjk-friendly": "workspace:^",
     "micromark-extension-cjk-friendly-gfm-strikethrough": "workspace:^",
     "micromark-extension-gfm": "catalog:",
-    "semver": "^7.8.5",
+    "semver": "^7.8.6",
     "solid-icons": "^1.2.0",
     "solid-js": "^1.9.18",
     "tinybench": "^6.2.0",
