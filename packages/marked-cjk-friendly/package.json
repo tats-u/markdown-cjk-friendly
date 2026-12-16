@@ -48,7 +48,7 @@
     "lint:type": "tsc --noEmit"
   },
   "devDependencies": {
-    "marked": "^18.2.1",
+    "marked": "catalog:",
     "marked15": "npm:marked@15.0.0",
     "marked16": "npm:marked@^16.4.2",
     "marked17": "npm:marked@^17.0.6",

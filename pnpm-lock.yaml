@@ -201,6 +201,9 @@ catalogs:
     markdown-it:
       specifier: ^15.0.3
       version: 15.0.3
+    marked:
+      specifier: ^18.4.2
+      version: 18.4.2
     mdast-util-from-markdown:
       specifier: ^2.0.3
       version: 2.0.3
@@ -412,8 +415,8 @@ importers:
   packages/marked-cjk-friendly:
     devDependencies:
       marked:
-        specifier: ^18.2.1
-        version: 18.2.1
+        specifier: 'catalog:'
+        version: 18.4.2
       marked15:
         specifier: npm:marked@15.0.0
         version: marked@15.0.0
@@ -674,8 +677,8 @@ importers:
         specifier: workspace:^
         version: link:../packages/markdown-it-cjk-friendly
       marked:
-        specifier: ^18.2.1
-        version: 18.2.1
+        specifier: 'catalog:'
+        version: 18.4.2
       marked-cjk-friendly:
         specifier: workspace:^
         version: link:../packages/marked-cjk-friendly
@@ -6534,8 +6537,8 @@ packages:
     engines: {node: '>= 20'}
     hasBin: true
 
-  marked@18.2.1:
-    resolution: {integrity: sha512-ii4bxCTCqqwpT86XZWgJNs+ZnAIZksmLGYMViWA7PDIXYIeNo1x6cDdX3JOip9NM/cI6p8z57FxliACboTruMA==}
+  marked@18.4.2:
+    resolution: {integrity: sha512-EHujIgGWudiac7qfNcbxZNaxyQej0dGsZhcxGzbnO4HeqaAntrvOnVE5RGrDRMMLjnmooblSINei/xD05Ma0wQ==}
     engines: {node: '>= 20'}
     hasBin: true
 
@@ -16509,7 +16512,7 @@ snapshots:
 
   marked@18.2.0: {}
 
-  marked@18.2.1: {}
+  marked@18.4.2: {}
 
   math-intrinsics@1.1.0: {}
 
