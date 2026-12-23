@@ -1,6 +1,6 @@
 {
   "name": "mdast-util-to-markdown-cjk-friendly",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "type": "module",
   "exports": {
     ".": {

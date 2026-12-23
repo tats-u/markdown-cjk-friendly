@@ -1,5 +1,13 @@
 # mdast-util-to-markdown-cjk-friendly
 
+## 1.0.4
+
+### Patch Changes
+
+- [#100](https://github.com/tats-u/markdown-cjk-friendly/pull/100) [`c70bd4d`](https://github.com/tats-u/markdown-cjk-friendly/commit/c70bd4d2e092bc8a0a16475bd5863c1c9883c3e3) Thanks [@tats-u](https://github.com/tats-u)! - Keep asterisks when writing adjacent bold and italic text where CommonMark allows it. For example, “123” in bold italics followed by “456” in italics can now be written as `***123****456*` without switching to underscores for “456”.
+
+  The serializer now uses the original delimiter run lengths for the CommonMark rule of three, matching the CJK-friendly parser.
+
 ## 1.0.3
 
 ### Patch Changes

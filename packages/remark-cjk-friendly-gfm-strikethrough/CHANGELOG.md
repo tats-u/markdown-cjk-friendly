@@ -1,5 +1,13 @@
 # remark-cjk-friendly-gfm-strikethrough
 
+## 2.3.5
+
+### Patch Changes
+
+- Updated dependencies []:
+  - micromark-extension-cjk-friendly-gfm-strikethrough@2.0.2
+  - mdast-util-to-markdown-cjk-friendly-gfm-strikethrough@1.0.4
+
 ## 2.3.4
 
 ### Patch Changes
