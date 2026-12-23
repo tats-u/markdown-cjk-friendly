@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import MarkdownIt from "markdown-it";
 import markdownItCjkFriendly from "markdown-it-cjk-friendly";
-import { bench } from "vitest";
+import { bench, describe } from "vitest";
 import commonMarkTestCases from "../../../testcases/commonmark.json" with {
   type: "json",
 };

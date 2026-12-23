@@ -11,7 +11,7 @@ import { Marked as Marked18_1 } from "marked18-1";
 import { Marked as Marked18_1_1 } from "marked18-1-1";
 import { Marked as Marked18_1_2 } from "marked18-1-2";
 import { Marked as Marked18_2_0 } from "marked18-2-0";
-import type { ExpectStatic } from "vitest";
+import { describe, type ExpectStatic, expect, it } from "vitest";
 import commonMarkTestCases from "../../../testcases/commonmark.json" with {
   type: "json",
 };
