@@ -8,6 +8,13 @@ import { unified } from "unified";
 const parser = unified().use(remarkParse).use(remarkCjkFriendly);
 
 describe("remark-cjk-friendly stringify", () => {
+  it("preserves adjacent emphasis across a partially consumed delimiter run", () => {
+    const tree = parser.parse("***123***_456_");
+    expect(remark().use(remarkCjkFriendly).stringify(tree)).toBe(
+      "***123****456*\n",
+    );
+  });
+
   it.each([
     remarkCjkFriendly,
     remarkCjkFriendlySerializeOnly,
