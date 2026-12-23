@@ -196,8 +196,8 @@ function pair(runs: Run[], wrong: Map<Token, Token[]>): void {
         opener.open &&
         openerSize &&
         (closer.split
-          ? !((opener.close || closer.open) && closerSize % 3) ||
-            (openerSize + closerSize) % 3
+          ? !((opener.close || closer.open) && closer.markers.length % 3) ||
+            (opener.markers.length + closer.markers.length) % 3
           : openerSize === opener.markers.length && openerSize === closerSize)
       ) {
         const size = closer.split

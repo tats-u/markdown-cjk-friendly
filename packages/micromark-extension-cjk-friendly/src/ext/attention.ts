@@ -29,6 +29,8 @@ import type {
   Tokenizer,
 } from "micromark-util-types";
 
+type AttentionToken = Token & { _size?: number };
+
 export const attention: Construct = {
   name: "attention",
   resolveAll: resolveAllAttention,
@@ -74,28 +76,24 @@ function resolveAllAttention(
           context.sliceSerialize(events[open][1]).charCodeAt(0) ===
             context.sliceSerialize(events[index][1]).charCodeAt(0)
         ) {
-          // If the opening can close or the closing can open,
-          // and the close size *is not* a multiple of three,
-          // but the sum of the opening and closing size *is* multiple of three,
-          // then don’t match.
+          // The rule of three uses the original run lengths even after
+          // earlier matches have consumed some of the markers.
+          const opener: AttentionToken = events[open][1];
+          const closer: AttentionToken = events[index][1];
+          assert(opener._size !== undefined, "expected an opening run size");
+          assert(closer._size !== undefined, "expected a closing run size");
           if (
-            (events[open][1]._close || events[index][1]._open) &&
-            (events[index][1].end.offset - events[index][1].start.offset) % 3 &&
-            !(
-              (events[open][1].end.offset -
-                events[open][1].start.offset +
-                events[index][1].end.offset -
-                events[index][1].start.offset) %
-              3
-            )
+            (opener._close || closer._open) &&
+            closer._size % 3 &&
+            (opener._size + closer._size) % 3 === 0
           ) {
             continue;
           }
 
           // Number of markers to use from the sequence.
           use =
-            events[open][1].end.offset - events[open][1].start.offset > 1 &&
-            events[index][1].end.offset - events[index][1].start.offset > 1
+            opener.end.offset - opener.start.offset > 1 &&
+            closer.end.offset - closer.start.offset > 1
               ? 2
               : 1;
 
@@ -269,7 +267,8 @@ function tokenizeAttention(
       return inside;
     }
 
-    const token = effects.exit("attentionSequence");
+    const token: AttentionToken = effects.exit("attentionSequence");
+    token._size = token.end.offset - token.start.offset;
 
     // To do: next major: move these to resolver, just like `markdown-rs`.
     const next = isCodeHighSurrogate(code)

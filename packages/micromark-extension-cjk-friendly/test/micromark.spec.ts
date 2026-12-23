@@ -94,6 +94,14 @@ describe("micromark-extensions-cjk-friendly", () => {
     expect(result).toMatchSnapshot();
   });
 
+  it.each([
+    ["3*4=*12**", "<p>3*4=<em>12</em>*</p>"],
+    ["***123****456*", "<p><em><strong>123</strong></em><em>456</em></p>"],
+    ["*猫***犬*", "<p><em>猫</em>*<em>犬</em></p>"],
+  ])("uses original delimiter run lengths for the rule of three in %s", (md, html) => {
+    expect(md2Html(md)).toBe(html);
+  });
+
   it("does not loosen flanking around core attention markers", () => {
     expect(md2Html("a*_*")).toBe("<p>a*_*</p>");
     expect(md2Html("*x_*a")).toBe("<p>*x_*a</p>");
