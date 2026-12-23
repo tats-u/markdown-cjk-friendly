@@ -8,6 +8,7 @@ import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
+import { describe, expect, it } from "vitest";
 import commonMarkTestCases from "../../../testcases/commonmark.json" with {
   type: "json",
 };

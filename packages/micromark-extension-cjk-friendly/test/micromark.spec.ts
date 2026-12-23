@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { micromark } from "micromark";
 import { cjkFriendlyExtension } from "micromark-extension-cjk-friendly";
 import { gfm, gfmHtml } from "micromark-extension-gfm";
+import { describe, expect, it } from "vitest";
 import commonMarkTestCases from "../../../testcases/commonmark.json" with {
   type: "json",
 };

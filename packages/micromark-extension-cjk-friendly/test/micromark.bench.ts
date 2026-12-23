@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { micromark } from "micromark";
 import { cjkFriendlyExtension } from "micromark-extension-cjk-friendly";
-import { bench } from "vitest";
+import { bench, describe } from "vitest";
 import commonMarkTestCases from "../../../testcases/commonmark.json" with {
   type: "json",
 };
