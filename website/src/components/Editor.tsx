@@ -302,10 +302,8 @@ const Editor = (props: { bundledVersionName: string }) => {
     searchParams.set("gfm", Number(gfmEnabled()).toString());
     searchParams.set("engine", engine());
     const ver = libVersionSuperior();
-    if (ver && ver !== props.bundledVersionName) {
+    if (ver) {
       searchParams.set("ver", ver);
-    } else {
-      searchParams.delete("ver");
     }
     url.hash = searchParamsToHash(searchParams);
     url.search = "";
@@ -450,7 +448,6 @@ const Editor = (props: { bundledVersionName: string }) => {
               setLibVersionSuperior(e.currentTarget.value);
               resetBenchResult();
             }}
-            value={libVersionSuperior()}
             disabled={isBenchmarking() || versionList.candidates().length <= 1}
           >
             <Show
@@ -458,7 +455,14 @@ const Editor = (props: { bundledVersionName: string }) => {
               fallback={<option value={""}>Loading…</option>}
             >
               <For each={versionList.candidates()}>
-                {(version) => <option value={version}>{version}</option>}
+                {(version) => (
+                  <option
+                    value={version}
+                    selected={version === libVersionSuperior()}
+                  >
+                    {version}
+                  </option>
+                )}
               </For>
             </Show>
           </select>
