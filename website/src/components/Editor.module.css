@@ -99,6 +99,12 @@
   gap: 1rem;
 }
 
+.strikeVersion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
 .updatingOverlay {
   position: absolute;
   inset: 0;

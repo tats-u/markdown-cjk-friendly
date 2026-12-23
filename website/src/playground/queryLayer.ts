@@ -5,6 +5,7 @@ import {
   type LoadedPlugins,
   loadPlugins,
   type MarkdownEngineFamily,
+  type PluginVersions,
   shouldLoadVersionedPlugins,
 } from "../workers/pluginLoader";
 
@@ -16,7 +17,7 @@ interface NPMVersionsInfo {
   versions: string[];
 }
 
-function toCjkFriendlyPackageName(engine: MarkdownEngineFamily) {
+export function toCjkFriendlyPackageName(engine: MarkdownEngineFamily) {
   switch (engine) {
     case "marked":
       return "marked-cjk-friendly";
@@ -49,10 +50,10 @@ function getVersionCandidates(
 }
 
 async function fetchPackageVersions(
-  engineFamily: MarkdownEngineFamily,
+  packageName: string,
 ): Promise<NPMVersionsInfo> {
   const response = await fetch(
-    `https://data.jsdelivr.com/v1/package/npm/${toCjkFriendlyPackageName(engineFamily)}`,
+    `https://data.jsdelivr.com/v1/package/npm/${packageName}`,
   );
   if (!response.ok) {
     throw new Error(`Failed to load versions (${response.status})`);
@@ -61,15 +62,20 @@ async function fetchPackageVersions(
 }
 
 export function usePlaygroundVersionList(
-  engineFamily: Accessor<MarkdownEngineFamily>,
+  packageName: Accessor<string>,
   bundledVersionName: Accessor<string>,
+  enabled: Accessor<boolean> = () => true,
 ) {
-  const query = useQuery(() => ({
-    queryKey: ["playground", "versions", engineFamily()],
-    queryFn: () => fetchPackageVersions(engineFamily()),
-    staleTime: 1000 * 60 * 5,
-    retry: false,
-  }));
+  const query = useQuery(() => {
+    const name = packageName();
+    return {
+      queryKey: ["playground", "versions", name],
+      queryFn: () => fetchPackageVersions(name),
+      enabled: enabled(),
+      staleTime: 1000 * 60 * 5,
+      retry: false,
+    };
+  });
 
   const candidates = createMemo(() => {
     if (query.data) {
@@ -92,31 +98,25 @@ export function usePlaygroundVersionList(
     candidates,
     isPending,
     preferredVersion,
-    query,
   };
 }
 
 export function usePlaygroundPluginQuery(
   engineFamily: Accessor<MarkdownEngineFamily>,
-  version: Accessor<string>,
-  bundledVersionName: Accessor<string>,
+  versions: Accessor<PluginVersions>,
   isVersionReady: Accessor<boolean>,
 ) {
-  return useQuery(() => ({
-    queryKey: [
-      "playground",
-      "plugins",
-      engineFamily(),
-      version(),
-      bundledVersionName(),
-    ],
-    enabled:
-      isVersionReady() &&
-      shouldLoadVersionedPlugins(version(), bundledVersionName()),
-    queryFn: (): Promise<LoadedPlugins> =>
-      loadPlugins(engineFamily(), version(), bundledVersionName()),
-    staleTime: Number.POSITIVE_INFINITY,
-    gcTime: 1000 * 60 * 30,
-    retry: false,
-  }));
+  return useQuery(() => {
+    const family = engineFamily();
+    const selectedVersions = versions();
+    return {
+      queryKey: ["playground", "plugins", family, selectedVersions],
+      enabled: isVersionReady() && shouldLoadVersionedPlugins(selectedVersions),
+      queryFn: (): Promise<LoadedPlugins> =>
+        loadPlugins(family, selectedVersions),
+      staleTime: Number.POSITIVE_INFINITY,
+      gcTime: 1000 * 60 * 30,
+      retry: false,
+    };
+  });
 }

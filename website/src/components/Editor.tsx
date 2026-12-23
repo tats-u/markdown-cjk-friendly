@@ -21,6 +21,7 @@ import {
 } from "solid-js";
 import { visualDomDiff } from "visual-dom-diff";
 import {
+  toCjkFriendlyPackageName,
   usePlaygroundPluginQuery,
   usePlaygroundVersionList,
 } from "../playground/queryLayer";
@@ -35,6 +36,9 @@ import {
 import {
   getPluginErrorMessage,
   type MarkdownEngineFamily,
+  type PluginVersions,
+  shouldLoadVersionedPlugins,
+  strikethroughPackageName,
 } from "../workers/pluginLoader";
 import styles from "./Editor.module.css";
 
@@ -56,7 +60,6 @@ const [inferiorBenchFailure, setInferiorBenchFailure] = createSignal<
   string | null
 >(null);
 const [isBenchmarking, setIsBenchmarking] = createSignal(false);
-const [libVersionSuperior, setLibVersionSuperior] = createSignal("");
 
 function markdownEngineFamily(): MarkdownEngineFamily {
   const eg = engine();
@@ -70,6 +73,8 @@ function markdownEngineFamily(): MarkdownEngineFamily {
 function resetBenchResult() {
   setSuperiorTime(undefined);
   setInferiorTime(undefined);
+  setSuperiorBenchFailure(null);
+  setInferiorBenchFailure(null);
 }
 
 function getRenderErrorMessage(error: unknown) {
@@ -143,9 +148,56 @@ function decodeBase64UrlToUint8Array(base64Url: string) {
 const Editor = (props: { bundledVersionName: string }) => {
   const gfmCheckBoxId = createUniqueId();
   const [textareaMarkdown, setTextareaMarkdown] = createSignal("");
+  const [requestedVersion, setRequestedVersion] = createSignal("");
+  const [requestedStrikeVersion, setRequestedStrikeVersion] = createSignal("");
+  const [benchmarkOnLoad, setBenchmarkOnLoad] = createSignal(false);
   const versionList = usePlaygroundVersionList(
-    () => markdownEngineFamily(),
+    () => toCjkFriendlyPackageName(markdownEngineFamily()),
     () => props.bundledVersionName,
+  );
+  const isMicromark = () => engine() === "micromark";
+  const strikeVersionList = usePlaygroundVersionList(
+    () => strikethroughPackageName,
+    () => props.bundledVersionName,
+    isMicromark,
+  );
+  const selectedVersion = createMemo(() => {
+    const version = requestedVersion();
+    if (
+      version === props.bundledVersionName ||
+      versionList.candidates().includes(version)
+    ) {
+      return version;
+    }
+    return versionList.isPending() ? "" : versionList.preferredVersion();
+  });
+  const selectedStrikeVersion = createMemo(
+    () =>
+      requestedStrikeVersion() ||
+      (strikeVersionList.isPending()
+        ? ""
+        : strikeVersionList.preferredVersion()),
+  );
+  const isStrikeVersionAvailable = () =>
+    selectedStrikeVersion() === props.bundledVersionName ||
+    strikeVersionList.candidates().includes(selectedStrikeVersion());
+  const isSelectedVersionReady = () =>
+    selectedVersion() !== "" &&
+    (!isMicromark() ||
+      !gfmEnabled() ||
+      isStrikeVersionAvailable() ||
+      !strikeVersionList.isPending());
+  const pluginVersions = createMemo(
+    (): PluginVersions => ({
+      version: selectedVersion(),
+      strikeVersion:
+        isMicromark() && gfmEnabled()
+          ? isStrikeVersionAvailable()
+            ? selectedStrikeVersion()
+            : null
+          : undefined,
+      bundledVersionName: props.bundledVersionName,
+    }),
   );
 
   const u8Encoder = new TextEncoder();
@@ -236,14 +288,14 @@ const Editor = (props: { bundledVersionName: string }) => {
       }
     }
 
-    const ver = searchParams.get("ver");
-    if (ver) {
-      setLibVersionSuperior(ver);
-    }
-
-    if (bench) {
-      void handleBenchmark();
-    }
+    const ver = searchParams.get("ver") ?? searchParams.get("version") ?? "";
+    setRequestedVersion(ver);
+    // Preserve legacy permalinks: before the strikethrough selector existed,
+    // micromark automatically used the emphasis version for strikethrough.
+    setRequestedStrikeVersion(
+      isMicromark() ? (searchParams.get("strikever") ?? ver) : "",
+    );
+    setBenchmarkOnLoad(Boolean(bench));
   }
 
   function handleCopyPermalink() {
@@ -301,9 +353,13 @@ const Editor = (props: { bundledVersionName: string }) => {
     }
     searchParams.set("gfm", Number(gfmEnabled()).toString());
     searchParams.set("engine", engine());
-    const ver = libVersionSuperior();
+    const ver = selectedVersion();
     if (ver) {
       searchParams.set("ver", ver);
+    }
+    const strikeVersion = selectedStrikeVersion();
+    if (isMicromark() && strikeVersion) {
+      searchParams.set("strikever", strikeVersion);
     }
     url.hash = searchParamsToHash(searchParams);
     url.search = "";
@@ -345,8 +401,7 @@ const Editor = (props: { bundledVersionName: string }) => {
             {
               gfm: gfmEnabled(),
               engine: engine(),
-              version: libVersionSuperior(),
-              bundledVersionName: props.bundledVersionName,
+              ...pluginVersions(),
             },
           ]);
         },
@@ -389,28 +444,10 @@ const Editor = (props: { bundledVersionName: string }) => {
     });
   });
   createEffect(() => {
-    if (versionList.isPending()) {
-      return;
+    if (benchmarkOnLoad() && isSelectedVersionReady()) {
+      setBenchmarkOnLoad(false);
+      void handleBenchmark();
     }
-    const preferredVersion = versionList.preferredVersion();
-    setLibVersionSuperior((value) =>
-      value === props.bundledVersionName
-        ? props.bundledVersionName
-        : preferredVersion,
-    );
-  });
-  const isSelectedVersionReady = createMemo(() => {
-    const version = libVersionSuperior();
-    if (version === "") {
-      return false;
-    }
-    if (version === props.bundledVersionName) {
-      return true;
-    }
-    if (versionList.isPending()) {
-      return false;
-    }
-    return versionList.candidates().includes(version);
   });
 
   return (
@@ -432,7 +469,14 @@ const Editor = (props: { bundledVersionName: string }) => {
           </div>
           <select
             onChange={(e) => {
-              setEngine(e.currentTarget.value as unknown as typeof engine);
+              const previousFamily = markdownEngineFamily();
+              setEngine(e.currentTarget.value as MarkdownProcessorName);
+              if (
+                previousFamily !== markdownEngineFamily() &&
+                requestedVersion() !== props.bundledVersionName
+              ) {
+                setRequestedVersion("");
+              }
               resetBenchResult();
             }}
             value={engine()}
@@ -445,7 +489,7 @@ const Editor = (props: { bundledVersionName: string }) => {
           </select>
           <select
             onChange={(e) => {
-              setLibVersionSuperior(e.currentTarget.value);
+              setRequestedVersion(e.currentTarget.value);
               resetBenchResult();
             }}
             disabled={isBenchmarking() || versionList.candidates().length <= 1}
@@ -458,7 +502,7 @@ const Editor = (props: { bundledVersionName: string }) => {
                 {(version) => (
                   <option
                     value={version}
-                    selected={version === libVersionSuperior()}
+                    selected={version === selectedVersion()}
                   >
                     {version}
                   </option>
@@ -466,13 +510,64 @@ const Editor = (props: { bundledVersionName: string }) => {
               </For>
             </Show>
           </select>
-          <button type="button" onClick={handleCopyPermalink}>
+          <Show when={isMicromark()}>
+            <label class={styles.strikeVersion}>
+              <del aria-hidden="true">S</del>
+              <select
+                aria-label="Strikethrough version"
+                value={selectedStrikeVersion()}
+                onChange={(e) => {
+                  setRequestedStrikeVersion(e.currentTarget.value);
+                  resetBenchResult();
+                }}
+                disabled={
+                  isBenchmarking() ||
+                  strikeVersionList.isPending() ||
+                  (isStrikeVersionAvailable() &&
+                    strikeVersionList.candidates().length <= 1)
+                }
+              >
+                <Show
+                  when={!strikeVersionList.isPending()}
+                  fallback={<option value="">Loading…</option>}
+                >
+                  <Show when={!isStrikeVersionAvailable()}>
+                    <option value={selectedStrikeVersion()} selected disabled>
+                      {selectedStrikeVersion()} (unavailable)
+                    </option>
+                  </Show>
+                  <For each={strikeVersionList.candidates()}>
+                    {(version) => (
+                      <option
+                        value={version}
+                        selected={version === selectedStrikeVersion()}
+                      >
+                        {version}
+                      </option>
+                    )}
+                  </For>
+                </Show>
+              </select>
+            </label>
+          </Show>
+          <button
+            type="button"
+            onClick={handleCopyPermalink}
+            disabled={
+              !isSelectedVersionReady() ||
+              (isMicromark() && selectedStrikeVersion() === "")
+            }
+          >
             Copy permalink
           </button>
           <button
             type="button"
             onClick={handleBenchmark}
-            disabled={isBenchmarking() || textareaMarkdown() === ""}
+            disabled={
+              isBenchmarking() ||
+              !isSelectedVersionReady() ||
+              textareaMarkdown() === ""
+            }
           >
             Benchmark<Show when={isBenchmarking()}>ing…</Show>
           </button>
@@ -511,7 +606,7 @@ const Editor = (props: { bundledVersionName: string }) => {
         />
       </div>
       <Preview
-        bundledVersionName={props.bundledVersionName}
+        pluginVersions={pluginVersions}
         isSelectedVersionReady={isSelectedVersionReady}
       />
     </div>
@@ -713,14 +808,13 @@ function formatMeanAndSEM(result: ResultPerOne) {
 }
 
 const Preview = (props: {
-  bundledVersionName: string;
+  pluginVersions: Accessor<PluginVersions>;
   isSelectedVersionReady: Accessor<boolean>;
 }) => {
   const diffCheckBoxId = createUniqueId();
   const pluginsQuery = usePlaygroundPluginQuery(
     () => markdownEngineFamily(),
-    () => libVersionSuperior(),
-    () => props.bundledVersionName,
+    props.pluginVersions,
     () => props.isSelectedVersionReady(),
   );
 
@@ -733,15 +827,14 @@ const Preview = (props: {
       }
       const gfmValue = gfmEnabled();
       const engineValue = engine();
-      const version = libVersionSuperior();
-      if (!version) {
+      if (!props.isSelectedVersionReady()) {
         return {
           kind: "loading",
           displayedHtml: retainedHtml,
           isFetching: false,
         };
       }
-      if (version === props.bundledVersionName) {
+      if (!shouldLoadVersionedPlugins(props.pluginVersions())) {
         try {
           const renderer = getRenderer(engineValue, true, gfmValue);
           return {
@@ -775,7 +868,6 @@ const Preview = (props: {
           engineValue,
           gfmValue,
           loadedPlugins,
-          version,
         );
         return {
           kind: "ready",

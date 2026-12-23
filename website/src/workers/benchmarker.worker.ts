@@ -4,14 +4,13 @@ import {
   getPluginErrorMessage,
   loadPlugins,
   type MarkdownEngineFamily,
+  type PluginVersions,
   shouldLoadVersionedPlugins,
 } from "./pluginLoader";
 
-export interface MarkdownBenchSettings {
+export interface MarkdownBenchSettings extends PluginVersions {
   engine: MarkdownProcessorName;
   gfm: boolean;
-  version: string;
-  bundledVersionName: string;
 }
 
 export type MarkdownBenchWorkerResult =
@@ -25,23 +24,18 @@ self.addEventListener(
   "message",
   async (e: MessageEvent<[string, MarkdownBenchSettings]>) => {
     try {
-      const [source, { gfm, engine, version, bundledVersionName }] = e.data;
+      const [source, { gfm, engine, ...versions }] = e.data;
       const sanitizedGfm = Boolean(gfm);
-      if (shouldLoadVersionedPlugins(version, bundledVersionName)) {
+      if (shouldLoadVersionedPlugins(versions)) {
         const engineFamily: MarkdownEngineFamily =
           engine === "markdown-exit" ? "markdown-it" : engine;
-        const plugins = await loadPlugins(
-          engineFamily,
-          version,
-          bundledVersionName,
-        );
+        const plugins = await loadPlugins(engineFamily, versions);
         self.postMessage(
           (await runBench(
             source,
             sanitizedGfm,
             engine,
             plugins,
-            version,
           )) satisfies MarkdownBenchWorkerResult,
         );
         return;

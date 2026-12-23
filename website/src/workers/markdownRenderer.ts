@@ -189,17 +189,24 @@ export function getRenderer(
   return target.plain;
 }
 
-const versionedRendererCache = new Map<string, MarkdownToHTMLRenderer>();
+const versionedRendererCache = new WeakMap<
+  LoadedPlugins,
+  Map<string, MarkdownToHTMLRenderer>
+>();
 
 export function createSuperiorRendererFromPlugins(
   engine: MarkdownProcessorName | string,
   isGfm: boolean,
   plugins: LoadedPlugins,
-  version: string,
 ): MarkdownToHTMLRenderer {
   const normalizedEngine = normalizeMarkdownProcessorName(engine);
-  const cacheKey = `${normalizedEngine}:${version}:${isGfm}`;
-  const cached = versionedRendererCache.get(cacheKey);
+  const cacheKey = `${normalizedEngine}:${isGfm}`;
+  let renderers = versionedRendererCache.get(plugins);
+  if (!renderers) {
+    renderers = new Map();
+    versionedRendererCache.set(plugins, renderers);
+  }
+  const cached = renderers.get(cacheKey);
   if (cached) return cached;
 
   let renderer: MarkdownToHTMLRenderer;
@@ -246,6 +253,6 @@ export function createSuperiorRendererFromPlugins(
     renderer = createRenderer(normalizedEngine, true, isGfm);
   }
 
-  versionedRendererCache.set(cacheKey, renderer);
+  renderers.set(cacheKey, renderer);
   return renderer;
 }

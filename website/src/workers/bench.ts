@@ -36,14 +36,12 @@ export async function runBench(
   isGfm: boolean,
   engine: MarkdownProcessorName,
   plugins?: LoadedPlugins,
-  version?: string,
 ): Promise<BenchResult> {
   const bench = new Bench();
 
-  const superiorRenderer =
-    plugins && version
-      ? createSuperiorRendererFromPlugins(engine, isGfm, plugins, version)
-      : getRenderer(engine, true, isGfm);
+  const superiorRenderer = plugins
+    ? createSuperiorRendererFromPlugins(engine, isGfm, plugins)
+    : getRenderer(engine, true, isGfm);
   const inferiorRenderer = getRenderer(engine, false, isGfm);
 
   bench.add("cjk-friendly", () => {

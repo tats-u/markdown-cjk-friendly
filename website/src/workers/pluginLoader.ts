@@ -5,6 +5,16 @@ import { gfmStrikethroughCjkFriendly } from "micromark-extension-cjk-friendly-gf
 
 export type MarkdownEngineFamily = "marked" | "micromark" | "markdown-it";
 
+export const strikethroughPackageName =
+  "micromark-extension-cjk-friendly-gfm-strikethrough";
+
+export interface PluginVersions {
+  version: string;
+  // null keeps standard GFM strikethrough when the CJK version is unavailable.
+  strikeVersion?: string | null;
+  bundledVersionName: string;
+}
+
 type MicromarkExtension = ReturnType<typeof cjkFriendlyExtension>;
 type MarkdownItPlugin = typeof markdownItCjkFriendlyPlugin;
 type MarkedPlugin = typeof markedCjkFriendly;
@@ -30,11 +40,15 @@ export type LoadedPlugins =
   | MarkdownItPlugins
   | MicromarkPlugins;
 
-export function shouldLoadVersionedPlugins(
-  version: string,
-  bundledVersionName: string,
-) {
-  return version !== "" && version !== bundledVersionName;
+export function shouldLoadVersionedPlugins({
+  version,
+  strikeVersion,
+  bundledVersionName,
+}: PluginVersions) {
+  return (
+    (version !== "" && version !== bundledVersionName) ||
+    (strikeVersion !== undefined && strikeVersion !== bundledVersionName)
+  );
 }
 
 export function getPluginErrorMessage(error: unknown) {
@@ -83,12 +97,12 @@ function normalizeMarkedPlugin(mod: unknown): MarkedPlugin {
 function normalizeMicromarkExtension(
   mod: unknown,
   exportName: string,
-): (() => MicromarkExtension) | null {
+): () => MicromarkExtension {
   const candidate = resolveExport(mod, exportName);
   if (typeof candidate === "function") {
     return candidate as () => MicromarkExtension;
   }
-  return null;
+  throw new Error(`Invalid micromark extension module: ${exportName}`);
 }
 
 async function importFromEsmRun<T>(
@@ -130,46 +144,23 @@ async function loadMarkedPlugin(
   return normalizeMarkedPlugin(mod);
 }
 
-async function loadMicromarkPlugins(
+async function loadMicromarkExtension(
+  packageName: string,
+  exportName: string,
+  bundledFactory: () => MicromarkExtension,
   version: string,
   bundledVersionName: string,
-): Promise<{
-  cjkFriendlyExt: MicromarkExtension;
-  gfmStrikethroughCjkFriendlyExt: (() => MicromarkExtension) | null;
-}> {
-  if (version === bundledVersionName) {
-    return {
-      cjkFriendlyExt: cjkFriendlyExtension(),
-      gfmStrikethroughCjkFriendlyExt: gfmStrikethroughCjkFriendly,
-    };
+) {
+  if (version === bundledVersionName || version === "") {
+    return bundledFactory;
   }
-  const [cjkMod, gfmStrikeMod] = await Promise.all([
-    importFromEsmRun<unknown>("micromark-extension-cjk-friendly", version),
-    importFromEsmRun<unknown>(
-      "micromark-extension-cjk-friendly-gfm-strikethrough",
-      version,
-    ).catch(() => null),
-  ]);
-  const cjkFriendlyFactory = normalizeMicromarkExtension(
-    cjkMod,
-    "cjkFriendlyExtension",
-  );
-  if (!cjkFriendlyFactory) {
-    throw new Error("Invalid micromark extension module");
-  }
-  const gfmStrikeFactory = gfmStrikeMod
-    ? normalizeMicromarkExtension(gfmStrikeMod, "gfmStrikethroughCjkFriendly")
-    : null;
-  return {
-    cjkFriendlyExt: cjkFriendlyFactory(),
-    gfmStrikethroughCjkFriendlyExt: gfmStrikeFactory ?? null,
-  };
+  const mod = await importFromEsmRun<unknown>(packageName, version);
+  return normalizeMicromarkExtension(mod, exportName);
 }
 
 export async function loadPlugins(
   engineFamily: MarkdownEngineFamily,
-  version: string,
-  bundledVersionName: string,
+  { version, strikeVersion, bundledVersionName }: PluginVersions,
 ): Promise<LoadedPlugins> {
   if (engineFamily === "marked") {
     const plugin = await loadMarkedPlugin(version, bundledVersionName);
@@ -179,11 +170,28 @@ export async function loadPlugins(
     const plugin = await loadMarkdownItPlugin(version, bundledVersionName);
     return { type: "markdown-it", plugin };
   }
-  const { cjkFriendlyExt, gfmStrikethroughCjkFriendlyExt } =
-    await loadMicromarkPlugins(version, bundledVersionName);
+  const [cjkFriendlyFactory, gfmStrikethroughCjkFriendlyExt] =
+    await Promise.all([
+      loadMicromarkExtension(
+        "micromark-extension-cjk-friendly",
+        "cjkFriendlyExtension",
+        cjkFriendlyExtension,
+        version,
+        bundledVersionName,
+      ),
+      strikeVersion
+        ? loadMicromarkExtension(
+            strikethroughPackageName,
+            "gfmStrikethroughCjkFriendly",
+            gfmStrikethroughCjkFriendly,
+            strikeVersion,
+            bundledVersionName,
+          )
+        : null,
+    ]);
   return {
     type: "micromark",
-    cjkFriendlyExt,
+    cjkFriendlyExt: cjkFriendlyFactory(),
     gfmStrikethroughCjkFriendlyExt,
   };
 }
