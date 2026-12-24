@@ -1,5 +1,12 @@
 # mdast-util-to-markdown-cjk-friendly-gfm-strikethrough
 
+## 1.0.4
+
+### Patch Changes
+
+- Updated dependencies [[`c70bd4d`](https://github.com/tats-u/markdown-cjk-friendly/commit/c70bd4d2e092bc8a0a16475bd5863c1c9883c3e3)]:
+  - mdast-util-to-markdown-cjk-friendly@1.0.4
+
 ## 1.0.3
 
 ### Patch Changes
