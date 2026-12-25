@@ -37,5 +37,5 @@
     "vite": "^8.4.5",
     "vitest": "^4.1.12"
   },
-  "packageManager": "pnpm@12.22.0"
+  "packageManager": "pnpm@12.31.0"
 }
