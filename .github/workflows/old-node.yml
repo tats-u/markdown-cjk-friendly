@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [20, 22, 26]
+        node-version: [22, 26]
     permissions:
       contents: read
     steps:
@@ -24,3 +24,22 @@ jobs:
         run: pnpm runtime set node ${{ matrix.node-version }} -g
       - name: Test
         run: pnpm test:lib
+  smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18, 20]
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@v2.1.0 # Immutable
+        with:
+          runtime: node
+      - name: Build
+        run: node --run build:lib
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Smoke test
+        run: node --test packages/*/test/node-smoke.mjs
