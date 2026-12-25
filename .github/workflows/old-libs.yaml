@@ -30,8 +30,11 @@ jobs:
         run: pnpm -C packages/markdown-it-cjk-friendly build:lib
 
       - name: Override markdown-it to v14 for compatibility test
+        # Pin 14.3.4 because ^14 can select 14.4.0, which pnpm's no-downgrade trust policy rejects.
+        # 14.3.4 is affected by a parsing vulnerability fixed in 14.4.0, with exposure
+        # limited to checked-in test inputs in CI.
         run: |
-          pnpm -C packages/markdown-it-cjk-friendly add -D markdown-it@^14 @types/markdown-it@^14
+          pnpm -C packages/markdown-it-cjk-friendly add -D markdown-it@14.3.4 @types/markdown-it@^14
 
       - name: Type check
         run: pnpm -C packages/markdown-it-cjk-friendly lint:type
