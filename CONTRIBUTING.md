@@ -78,13 +78,31 @@ Please submit an issue or PR in English or Japanese. English is recommended.
 
 ### Issue reporting
 
-For output issues, please provide the input, the expected output, the actual output, and the offending Markdown parsers (if you know) in the issue description. Also, please provide the reproduction URL of the playground if you can.
+For output issues, please provide the input, the expected output, the actual output, and the offending Markdown parsers (if you know) in the issue description. Reproduce the issue in the [Playground](https://tats-u.github.io/markdown-cjk-friendly/), then use **Copy permalink** and include the link in your report.
 
-<span lang="ja">出力の問題については、入力・期待される出力・実際の出力・問題のあるMarkdownパーサー（わかる場合）をIssueの説明に記載してください。また、可能であればPlaygroundの再現URLも添えてください。</span>
+<span lang="ja">出力の問題については、入力・期待される出力・実際の出力・問題のあるMarkdownパーサー（わかる場合）をIssueの説明に記載してください。[Playground](https://tats-u.github.io/markdown-cjk-friendly/)で問題を再現し、「Copy permalink」でコピーした再現リンクも添えてください。</span>
 
-<span lang="zh-Hans-CN">对于输出问题，请在Issue描述中提供输入、预期输出、实际输出以及有问题的Markdown解析器（如果知道的话）。如果可能，请提供Playground的重现URL。</span>
+<span lang="zh-Hans-CN">对于输出问题，请在Issue描述中提供输入、预期输出、实际输出以及有问题的Markdown解析器（如果知道的话）。请在 [Playground](https://tats-u.github.io/markdown-cjk-friendly/) 中复现问题，点击 **Copy permalink**，并在报告中附上复现链接。</span>
 
-<span lang="ko">출력 문제의 경우, 입력, 예상 출력, 실제 출력 및 문제가 있는 Markdown 파서(알고 있다면)를 이슈 설명에 제공하십시오. 또한 가능하다면 플레이그라운드의 재현 URL도 제공하십시오.</span>
+<span lang="ko">출력 문제의 경우, 입력, 예상 출력, 실제 출력 및 문제가 있는 Markdown 파서(알고 있다면)를 이슈 설명에 제공하십시오. [플레이그라운드](https://tats-u.github.io/markdown-cjk-friendly/)에서 문제를 재현한 뒤 **Copy permalink**를 눌러 복사한 재현 링크도 첨부해 주십시오.</span>
+
+For delimiter run resolution, this repository generally addresses only cases where the rules for deciding whether a run can open or close a span (`canOpen` and `canClose`) are unsuitable for CJK text. Please report existing bugs in an upstream parser's delimiter run resolution to the upstream project, even when CJK text exposes them. As an exception, we accept reports when an extension or plugin in this repository ports the entire affected logic from upstream and applying it causes the bug to persist or reappear even with the upstream fix in place.
+
+<span lang="ja">区切り記号の並び（delimiter run）の解決について、このリポジトリで対処するのは、原則として、区切り記号の並びを開始側・終了側として使えるかどうかの判定（`canOpen`・`canClose`）が日中韓言語のテキストに適していない場合に限ります。上流パーサーに元からある区切り記号の並びの解決処理の不具合は、こうしたテキストで顕在化する場合も、上流パーサーのプロジェクトに報告してください。ただし、このリポジトリの拡張やプラグインに該当の処理をまるごと移植しており、上流の修正を取り込んだパーサーにその拡張やプラグインを適用すると不具合が残るか再発する場合は、ここで報告を受け付けます。</span>
+
+<span lang="zh-Hans-CN">对于分隔符序列（delimiter run）的解析，本仓库原则上只处理判断分隔符序列能否开启或结束一段内容（`canOpen` 和 `canClose`）的规则不适用于中日韩语言文本的情况。上游解析器在解析分隔符序列时原有的问题，即使在处理此类文本时才显现，也请向上游项目报告。如果本仓库的扩展或插件从上游完整移植了相关处理逻辑，且在已修复的解析器中启用该扩展或插件后问题仍然存在或再次出现，本仓库也接受此类报告。</span>
+
+<span lang="ko">연속된 구분 기호(delimiter run) 처리에서 이 저장소는 해당 기호가 구간을 열거나 닫을 수 있는지 판단하는 규칙(`canOpen`, `canClose`)이 한중일 언어의 텍스트에 적합하지 않은 경우만 다루는 것을 원칙으로 합니다. 업스트림 파서에 원래 있던 구분 기호 처리 버그는 이런 텍스트에서 드러나는 경우에도 업스트림 프로젝트에 보고해 주세요. 다만 이 저장소의 확장 기능이나 플러그인이 해당 처리 로직 전체를 업스트림에서 옮겨 왔고, 업스트림 수정이 반영된 파서에 그 확장 기능이나 플러그인을 적용했을 때 버그가 그대로 남거나 다시 발생한다면 이곳에서 제보를 받습니다.</span>
+
+As a quick check, look at the two characters immediately next to the problematic run of one or more `*`, `_`, or `~`. If at least one is a CJK character and at least one is punctuation (such as a period or a parenthesis), insert `a` between the punctuation and the run. For example, try `**(中)a**文` in place of `**(中)**文`. Check whether the intended text is now emphasized or struck through in plain CommonMark or GFM (use GFM for `~`). If it works after the change, the opening or closing rules may be involved. If it still fails, check for a delimiter matching bug in the upstream parser. Include both inputs and the results in your report.
+
+<span lang="ja">簡単な切り分け方法として、問題の区切り記号の並び（`*`・`_`・`~`のいずれかが1個以上続く箇所）のすぐ左右にある文字を確認してください。少なくとも片方が日本語・中国語・韓国語で使う文字で、少なくとも片方が約物（句読点や括弧など）なら、約物と区切り記号の並びの間に`a`を挟みます。たとえば`**(注)**が`を`**(注)a**が`に変え、拡張なしのCommonMarkまたはGFM（`~`の場合はGFM）で、意図した範囲が強調または取り消し線になるか確認してください。変更後に意図どおりになる場合は、開始側・終了側の判定が関係している可能性があります。変更しても意図どおりにならない場合は、上流パーサーが区切り記号の並びを対応付ける処理に問題がないか確認してください。報告には変更前後の入力と結果を添えてください。</span>
+
+<span lang="zh-Hans-CN">要快速排查，请查看有问题的一串 `*`、`_` 或 `~`（一个或多个相同的符号）左右紧邻的两个字符。如果至少一侧是中文、日文或韩文中使用的字符，且至少一侧是标点符号（如句号或括号），就在标点和这串符号之间插入 `a`。例如，将 `**(中)**文` 改成 `**(中)a**文`，用标准 CommonMark 或 GFM（`~` 请用 GFM）检查预期范围是否正确显示为强调或删除线。如果改动后显示符合预期，问题可能与开始或结束位置的判定规则有关。如果改动后仍不符合预期，请检查上游解析器的分隔符配对是否有问题。报告时请附上改动前后的输入和结果。</span>
+
+<span lang="ko">간단히 확인하려면 문제가 있는 `*`, `_`, `~`(같은 기호 한 개 이상)의 바로 왼쪽과 오른쪽 문자를 살펴보세요. 적어도 한쪽이 한국어, 중국어, 일본어에서 쓰이는 문자이고 적어도 한쪽이 문장 부호(마침표나 괄호 등)라면, 문장 부호와 기호 사이에 `a`를 넣어 보세요. 예를 들어 `**(한)**글`을 `**(한)a**글`로 바꾼 뒤, 확장 기능을 끈 CommonMark 또는 GFM(`~`는 GFM)에서 의도한 범위에 강조나 취소선이 적용되는지 확인하세요. 바꾼 뒤 의도대로 표시되면 여는 쪽이나 닫는 쪽을 판단하는 규칙이 관련되어 있을 수 있습니다. 바꿔도 의도대로 표시되지 않으면 업스트림 파서가 연속된 구분 기호의 짝을 맞추는 과정에 문제가 있는지 확인하세요. 제보할 때는 바꾸기 전후의 입력과 결과를 함께 알려 주세요.</span>
+
+See the related discussions in [#87](https://github.com/tats-u/markdown-cjk-friendly/pull/87#issuecomment-7776725220), [#85](https://github.com/tats-u/markdown-cjk-friendly/pull/85#issuecomment-7194933361), and [markedjs/marked#4438](https://github.com/markedjs/marked/issues/4438).
 
 ## Build
 
